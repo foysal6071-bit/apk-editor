@@ -9,8 +9,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Unzip
         run: |
-          if [ -f my-reels.zip ]; then unzip -o my-reels.zip -x '.github/*'; fi
-          if [ -f google-services.json ]; then cp google-services.json app/; fi
+          Z=$(ls -t *.zip 2>/dev/null | head -n 1)
+          if [ -z "$Z" ]; then echo "::error::Repo root has no zip file"; ls -a; exit 1; fi
+          unzip -o "$Z" -x '.github/*'
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
