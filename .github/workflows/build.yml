@@ -18,7 +18,7 @@ jobs:
         with: { gradle-version: "8.9" }
       - run: gradle assembleRelease
         env:
-          KEY_PASS: ${{ secrets.KEY_PASS }}
+          KEY_PASS: e02f4ee339c797dde8934987
       - name: Release
         run: gh release create "v1.$GITHUB_RUN_NUMBER" app/build/outputs/apk/release/app-release.apk --title "My Reels 1.$GITHUB_RUN_NUMBER"
         env:
