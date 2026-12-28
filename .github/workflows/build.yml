@@ -1,5 +1,8 @@
-name: Release APK
-on: [push, workflow_dispatch]
+name: Build Release APK
+on:
+  push:
+    paths: ['*.zip', '.github/workflows/build.yml']
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
@@ -7,19 +10,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip
+      - name: Unzip latest project
         run: |
-          Z=$(ls -t *.zip 2>/dev/null | head -n 1)
-          if [ -z "$Z" ]; then echo "::error::Repo root has no zip file"; ls -a; exit 1; fi
-          unzip -o "$Z" -x '.github/*'
+          ZIP=$(ls *.zip | sort -V | tail -1)
+          unzip -q "$ZIP" -d work
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: "8.9" }
-      - run: gradle assembleRelease
-        env:
-          KEY_PASS: e02f4ee339c797dde8934987
+        with: { gradle-version: '8.7' }
+      - name: Build
+        run: gradle -p work/ApkEditor assembleRelease
       - name: Release
-        run: gh release create "v1.$GITHUB_RUN_NUMBER" app/build/outputs/apk/release/app-release.apk --title "My Reels 1.$GITHUB_RUN_NUMBER"
         env:
           GH_TOKEN: ${{ github.token }}
+        run: |
+          cp work/ApkEditor/app/build/outputs/apk/release/app-release.apk ApkEditor.apk
+          gh release create "v1.$GITHUB_RUN_NUMBER" ApkEditor.apk --title "ApkEditor v1.$GITHUB_RUN_NUMBER" --notes "Signed release" --target "$GITHUB_SHA"
